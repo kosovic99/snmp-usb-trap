@@ -1,0 +1,25 @@
+services:
+  agent:
+    build: ./agent
+    container_name: snmp-agent
+    ports:
+      - "161:161/udp"
+    networks: [snmpnet]
+
+  manager:
+    build: ./manager
+    container_name: snmp-manager
+    ports:
+      - "1162:1162/udp"   # trap receiver
+    depends_on: [agent]
+    networks: [snmpnet]
+
+  tools:
+    image: debian:bookworm-slim
+    container_name: snmp-tools
+    command: ["bash", "-lc", "apt-get update && apt-get install -y snmp && sleep infinity"]
+    depends_on: [agent, manager]
+    networks: [snmpnet]
+
+networks:
+  snmpnet: {}
